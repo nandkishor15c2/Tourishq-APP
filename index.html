@@ -1,62 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tourishq | Premium Travel Backend</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Edu+SA+Beginner:wght@400;600&family=Manrope:wght@300;400;600;700&family=Montserrat:wght@500;700;900&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                teal: '#009E83',
-                gold: '#FFBC00',
-                black: '#0f0f0f',
-                surface: '#1a1a1a',
-                card: '#1e1e1e',
-              }
-            },
-            fontFamily: {
-              mont: ['Montserrat', 'sans-serif'],
-              manrope: ['Manrope', 'sans-serif'],
-              edu: ['"Edu SA Beginner"', 'cursive'],
-              hand: ['"Nothing You Could Do"', 'cursive'],
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourishq | Premium Travel Backend</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Edu+SA+Beginner:wght@400;600&family=Manrope:wght@300;400;600;700&family=Montserrat:wght@500;700;900&family=Nothing+You+Could+Do&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              teal: '#009E83',
+              gold: '#FFBC00',
+              black: '#0f0f0f',
+              surface: '#1a1a1a',
+              card: '#1e1e1e',
             }
+          },
+          fontFamily: {
+            mont: ['Montserrat', 'sans-serif'],
+            manrope: ['Manrope', 'sans-serif'],
+            edu: ['"Edu SA Beginner"', 'cursive'],
+            hand: ['"Nothing You Could Do"', 'cursive'],
+          },
+          borderRadius: {
+            'lg': '0.5rem',  // 8px
+            'xl': '0.75rem', // 12px -> reduced to 0.75 (same as default? wait default is 0.75. User wants LESS round.)
+            // Let's make them sharper:
+            'lg': '6px',
+            'xl': '8px',
+            '2xl': '12px',
+            '3xl': '16px',
           }
         }
       }
-    </script>
-    <style>
-      /* Custom Scrollbar for the dark theme */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #0f0f0f; 
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #333; 
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #009E83; 
-      }
-      
-      /* Hide scrollbar for horizontal scrolling areas in mobile app view */
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-    </style>
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar for the dark theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0f0f0f;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #009E83;
+    }
+
+    /* Hide scrollbar for horizontal scrolling areas in mobile app view */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
   <script type="importmap">
 {
   "imports": {
@@ -73,10 +90,12 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-brand-black text-slate-300 overflow-hidden">
-    <div id="root"></div>
+
+<body class="bg-brand-black text-slate-300">
+  <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>
+
 </html>

@@ -14,7 +14,7 @@ export const dbSchemas: Record<string, TableSchema> = {
       { key: 'last_name', label: 'Last Name', type: 'text', required: true },
       { key: 'email', label: 'Email', type: 'text', placeholder: 'client@example.com' },
       { key: 'phone', label: 'Phone', type: 'text', placeholder: '+1...' },
-      { key: 'destination', label: 'Destination (Region)', type: 'relation', relatedTable: 'regions', displayField: 'hero_title' },
+      { key: 'destination_id', label: 'Destination', type: 'relation', relatedTable: 'regions', displayField: 'hero_title' },
       { key: 'is_fixed_date', label: 'Fixed Travel Date?', type: 'boolean' },
       { key: 'start_date', label: 'Preferred Date', type: 'date', visibleIf: { key: 'is_fixed_date', value: true } },
       { key: 'travel_month', label: 'Or Travel Month', type: 'select', options: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Flexible'], visibleIf: { key: 'is_fixed_date', value: true, operator: 'neq' } },
@@ -33,12 +33,12 @@ export const dbSchemas: Record<string, TableSchema> = {
     ],
     wizardConfig: [
       { title: "Traveler Details", description: "Basic contact information for the lead.", fields: ["first_name", "last_name", "email", "phone"] },
-      { title: "Trip Requirements", description: "Details about their planned trip.", fields: ["destination", "is_fixed_date", "start_date", "travel_month", "adults", "children", "budget"] },
+      { title: "Trip Requirements", description: "Details about their planned trip.", fields: ["destination_id", "is_fixed_date", "start_date", "travel_month", "adults", "children", "budget"] },
       { title: "Delivery", description: "Source and Product details.", fields: ["enquiry_campaign", "product_url", "package_id"] },
       { title: "CRM Status", description: "Pipeline status and internal notes.", fields: ["status", "lost_reason", "stage", "expected_profit", "expected_close_date", "notes"] }
     ]
   },
-  
+
   // --- Inventory ---
   offers: {
     id: 'offers',
@@ -89,7 +89,7 @@ export const dbSchemas: Record<string, TableSchema> = {
       { key: 'detail_avg_cost', label: 'Avg Cost (Detailed)', type: 'text', placeholder: 'Hotels, Activities...' },
       { key: 'detail_highlights', label: 'Highlights (Comma Split)', type: 'text' },
       {
-        key: 'seasonal_data',
+        key: 'region_seasonal_data', // Mapped to new table
         label: 'Seasonal Table',
         type: 'nested_list',
         nestedSchema: [
@@ -102,7 +102,7 @@ export const dbSchemas: Record<string, TableSchema> = {
         ]
       },
       {
-        key: 'content_sections',
+        key: 'region_content_sections', // Mapped to new table
         label: 'Content Sections',
         type: 'nested_list',
         nestedSchema: [
@@ -113,17 +113,17 @@ export const dbSchemas: Record<string, TableSchema> = {
       }
     ],
     wizardConfig: [
-      { 
-        title: "Main & Intro", 
-        fields: ["sep_basic", "slug", "meta_title", "meta_description", "sep_hero", "hero_bg_image", "hero_title", "hero_subtitle", "sep_intro", "intro_heading", "intro_text", "sep_stats_right", "stat_cost_range", "stat_cost_assumption", "stat_weather_range", "stat_weather_desc", "stat_crowd_level", "stat_crowd_reason"] 
+      {
+        title: "Main & Intro",
+        fields: ["sep_basic", "slug", "meta_title", "meta_description", "sep_hero", "hero_bg_image", "hero_title", "hero_subtitle", "sep_intro", "intro_heading", "intro_text", "sep_stats_right", "stat_cost_range", "stat_cost_assumption", "stat_weather_range", "stat_weather_desc", "stat_crowd_level", "stat_crowd_reason"]
       },
-      { 
-        title: "Stats & Lightbox", 
-        fields: ["sep_lightbox_stats", "detail_population", "detail_temp_range", "detail_best_season", "detail_transfers", "detail_avg_cost", "detail_highlights", "sep_lightbox_seasonal", "seasonal_data"] 
+      {
+        title: "Stats & Lightbox",
+        fields: ["sep_lightbox_stats", "detail_population", "detail_temp_range", "detail_best_season", "detail_transfers", "detail_avg_cost", "detail_highlights", "sep_lightbox_seasonal", "region_seasonal_data"]
       },
-      { 
-        title: "Sections Content", 
-        fields: ["content_sections"] 
+      {
+        title: "Sections Content",
+        fields: ["region_content_sections"]
       }
     ]
   },
@@ -141,7 +141,12 @@ export const dbSchemas: Record<string, TableSchema> = {
       { key: 'images', label: 'Cover Photo', type: 'image' },
       { key: 'name', label: 'Hotel Name', type: 'text', required: true },
       { key: 'description', label: 'Description', type: 'longtext' },
-      { key: 'amenities', label: 'Amenities', type: 'longtext' },
+      {
+        key: 'amenities',
+        label: 'Amenities',
+        type: 'string_list',
+        options: ['WiFi', 'Pool', 'Spa', 'Gym', 'Restaurant', 'Bar', 'Parking', 'Room Service', 'Concierge', 'Beach Access', 'Airport Shuttle', 'Pet Friendly', 'Laundry', 'Air Conditioning']
+      },
       { key: 'rating', label: 'Star Rating', type: 'number' },
       { key: 'contact_email', label: 'Contact Email', type: 'text' },
       { key: 'contact_phone', label: 'Phone Number', type: 'text' },
@@ -149,10 +154,10 @@ export const dbSchemas: Record<string, TableSchema> = {
       { key: 'policies', label: 'Policy Details', type: 'longtext' },
       { key: 'check_in_time', label: 'Check In', type: 'text' },
       { key: 'check_out_time', label: 'Check Out', type: 'text' },
-      { 
-        key: 'rooms_data', 
-        label: 'Rooms', 
-        type: 'nested_list', 
+      {
+        key: 'hotel_rooms', // Mapped to new table
+        label: 'Rooms',
+        type: 'nested_list',
         nestedSchema: [
           { key: 'room_type', label: 'Room Type', type: 'text', required: true },
           { key: 'price', label: 'Price (Night)', type: 'currency', required: true },
@@ -160,17 +165,22 @@ export const dbSchemas: Record<string, TableSchema> = {
           { key: 'view', label: 'View', type: 'text' },
           { key: 'beds', label: 'Beds', type: 'text' },
           { key: 'bathrooms', label: 'Bathrooms', type: 'text' },
-          { key: 'amenities', label: 'Room Amenities', type: 'longtext' },
+          {
+            key: 'amenities',
+            label: 'Room Amenities',
+            type: 'string_list',
+            options: ['WiFi', 'Air Conditioning', 'TV', 'Mini Bar', 'Safe', 'Iron', 'Hair Dryer', 'Balcony', 'Ocean View', 'Garden View', 'Bathtub', 'Shower', 'Coffee Maker', 'Desk']
+          },
           { key: 'images', label: 'Room Image', type: 'image' },
         ]
       },
       {
-        key: 'gallery_data',
+        key: 'hotel_gallery', // Mapped to new table
         label: 'Gallery',
         type: 'nested_list',
         nestedSchema: [
-           { key: 'src', label: 'Image URL', type: 'image', required: true },
-           { key: 'category', label: 'Category', type: 'select', options: ['Exterior', 'Interior', 'Dining', 'Pool', 'Rooms', 'Other'], required: true }
+          { key: 'src', label: 'Image URL', type: 'image', required: true },
+          { key: 'category', label: 'Category', type: 'select', options: ['Exterior', 'Interior', 'Dining', 'Pool', 'Rooms', 'Other'], required: true }
         ]
       }
     ],
@@ -179,8 +189,8 @@ export const dbSchemas: Record<string, TableSchema> = {
       { title: "Basic Info", description: "General details about the property.", fields: ["images", "name", "rating", "description", "amenities"] },
       { title: "Contact Details", description: "How to reach the hotel.", fields: ["contact_email", "contact_phone", "website"] },
       { title: "Policies", description: "Check-in/out and rules.", fields: ["policies", "check_in_time", "check_out_time"] },
-      { title: "Rooms", description: "Add room types available at this property.", fields: ["rooms_data"] },
-      { title: "Gallery", description: "Add categorized images.", fields: ["gallery_data"] }
+      { title: "Rooms", description: "Add room types available at this property.", fields: ["hotel_rooms"] },
+      { title: "Gallery", description: "Add categorized images.", fields: ["hotel_gallery"] }
     ]
   },
 
@@ -201,14 +211,13 @@ export const dbSchemas: Record<string, TableSchema> = {
       { key: 'description', label: 'Full Description', type: 'longtext', isAiEnabled: true },
       { key: 'thumbnail', label: 'Thumbnail', type: 'image' },
 
-      // Pricing
+      { key: 'sep_pricing', label: 'Pricing & Offers', type: 'section_header' },
       { key: 'price', label: 'Starting Price', type: 'currency', required: true, placeholder: '0' },
-      // New Relational Offers
-      { key: 'offer_ids', label: 'Applied Offers', type: 'relation', relatedTable: 'offers', displayField: 'title', multiple: true },
+      { key: 'package_offers', label: 'Applied Offers', type: 'relation', relatedTable: 'offers', displayField: 'title', multiple: true },
 
-      { 
-        key: 'gallery', 
-        label: 'Image Gallery', 
+      {
+        key: 'package_gallery', // Mapped to new table
+        label: 'Image Gallery',
         type: 'nested_list',
         nestedSchema: [
           { key: 'src', label: 'Image URL', type: 'image', required: true }
@@ -218,7 +227,7 @@ export const dbSchemas: Record<string, TableSchema> = {
 
       // Itinerary with Description
       {
-        key: 'itinerary',
+        key: 'package_itinerary_days', // Mapped to new table
         label: 'Itinerary',
         type: 'nested_list',
         nestedSchema: [
@@ -227,14 +236,15 @@ export const dbSchemas: Record<string, TableSchema> = {
           { key: 'description', label: 'Day Description', type: 'longtext', placeholder: 'Detailed itinerary for the day...' },
           { key: 'location', label: 'Location', type: 'text', placeholder: 'Select Hotel to auto-fill' },
           { key: 'accommodation_id', label: 'Accommodation', type: 'relation', relatedTable: 'hotels', displayField: 'name' },
-          { key: 'activities', label: 'Activities', type: 'relation', relatedTable: 'activities', displayField: 'title' }
+          // Activities is a simple ID array in the new schema, but form can treat it as multi-select
+          // { key: 'activities', label: 'Activities', type: 'relation', relatedTable: 'activities', displayField: 'title' } 
         ]
       },
 
       { key: 'inclusions', label: 'Inclusions', type: 'string_list', placeholder: 'Add Item' },
       { key: 'exclusions', label: 'Exclusions', type: 'string_list', placeholder: 'Add Item' },
       {
-        key: 'faqs',
+        key: 'package_faqs', // Mapped to new table
         label: 'Frequently Asked Questions',
         type: 'nested_list',
         nestedSchema: [
@@ -244,11 +254,11 @@ export const dbSchemas: Record<string, TableSchema> = {
       }
     ],
     wizardConfig: [
-      { title: "Region & Itinerary", description: "Select Region first to unlock Itinerary builder.", fields: ["region_id", "itinerary"] },
+      { title: "Region & Itinerary", description: "Select Region first to unlock Itinerary builder.", fields: ["region_id", "package_itinerary_days"] },
       { title: "Basic Info", description: "Core details auto-calculated from Itinerary.", fields: ["product_code", "title", "duration", "route", "best_season", "promo_tag", "thumbnail", "description_short", "description"] },
-      { title: "Pricing & Offers", description: "Set costs and link available offers.", fields: ["price", "offer_ids"] },
-      { title: "Details & Media", description: "Visuals and key highlights.", fields: ["gallery", "highlights"] },
-      { title: "Extra", description: "Inclusions and Policies.", fields: ["inclusions", "exclusions", "faqs"] }
+      { title: "Pricing & Offers", description: "Set costs and link available offers.", fields: ["sep_pricing", "price", "package_offers"] },
+      { title: "Details & Media", description: "Visuals and key highlights.", fields: ["package_gallery", "highlights"] },
+      { title: "Extra", description: "Inclusions and Policies.", fields: ["inclusions", "exclusions", "package_faqs"] }
     ]
   },
 
@@ -278,103 +288,72 @@ export const dbSchemas: Record<string, TableSchema> = {
       { title: "Logistics", description: "Logistics and important information", fields: ["logistics", "important_information"] }
     ]
   },
-  
+
   teams: {
-      id: 'teams',
-      label: 'Team Members',
-      description: 'Internal employee directory',
-      defaultView: 'list',
-      columns: [
-          { key: 'name', label: 'Name', type: 'text' },
-          { key: 'email', label: 'Email', type: 'text' },
-          { key: 'department', label: 'Department', type: 'text' }
-      ]
+    id: 'teams',
+    label: 'Team Members',
+    description: 'Internal employee directory',
+    defaultView: 'list',
+    columns: [
+      { key: 'name', label: 'Name', type: 'text' },
+      { key: 'email', label: 'Email', type: 'text' },
+      { key: 'department', label: 'Department', type: 'text' }
+    ]
   },
-  
+
+  blogs: {
+    id: 'blogs',
+    label: 'Blogs',
+    description: 'Travel articles and guides',
+    defaultView: 'grid',
+    columns: [
+      { key: 'slug', label: 'Slug', type: 'text', required: true },
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'subtitle', label: 'Subtitle', type: 'text' },
+      { key: 'category', label: 'Category', type: 'select', options: ['Travel Guide', 'Tips', 'News', 'Stories'] },
+      { key: 'author', label: 'Author', type: 'text' },
+      { key: 'publish_date', label: 'Publish Date', type: 'date' },
+      { key: 'read_time', label: 'Read Time', type: 'text', placeholder: '5 min read' },
+      { key: 'hero_image', label: 'Hero Image', type: 'image' },
+      { key: 'intro_heading', label: 'Intro Heading', type: 'text' },
+      { key: 'intro_text', label: 'Intro Text', type: 'longtext' },
+      { key: 'journal_text', label: 'Main Content (HTML)', type: 'longtext' }, // Keeping as longtext for now as it contains HTML
+      {
+        key: 'blog_chapters', // Mapped from chapters_json
+        label: 'Chapters',
+        type: 'nested_list',
+        nestedSchema: [
+          { key: 'title', label: 'Chapter Title', type: 'text' },
+          { key: 'text', label: 'Content', type: 'longtext' },
+          { key: 'local_image', label: 'Image', type: 'image' }
+        ]
+      }
+    ],
+    wizardConfig: [
+      { title: "Main Info", description: "Basic blog details.", fields: ["slug", "title", "subtitle", "category", "author", "publish_date", "read_time"] },
+      { title: "Content", description: "Blog content and chapters.", fields: ["hero_image", "intro_heading", "intro_text", "journal_text", "blog_chapters"] }
+    ]
+  },
+
   company_profile: {
-      id: 'company_profile',
-      label: 'Company Settings',
-      description: 'Global configuration',
-      defaultView: 'list',
-      columns: [
-          { key: 'company_name', label: 'Company Name', type: 'text' }
-      ]
+    id: 'company_profile',
+    label: 'Company Settings',
+    description: 'Global configuration',
+    defaultView: 'list',
+    columns: [
+      { key: 'company_name', label: 'Company Name', type: 'text' }
+    ]
   }
 };
 
-// Initial Mock Data with rich relationships
+// Start with empty data as we will fetch from DB
 export const initialData: Record<string, any[]> = {
-  leads: [
-    { id: 1, first_name: "John", last_name: "Doe", email: "john@example.com", phone: "+1 555-0101", destination: 1, is_fixed_date: true, start_date: "2024-06-15", adults: 2, children: 0, budget: 3000, status: "Open", expected_profit: 500, expected_close_date: "2024-03-20", stage: "New", enquiry_campaign: "Summer24", notes: "Interested in Bali package" },
-    { id: 2, first_name: "Sarah", last_name: "Smith", email: "sarah@test.com", phone: "+1 555-0102", destination: 1, is_fixed_date: true, start_date: "2024-09-10", adults: 2, children: 1, budget: 5000, status: "Open", expected_profit: 1200, expected_close_date: "2024-04-05", stage: "Qualifying", enquiry_campaign: "GoogleAds", notes: "Looking for honeymoon options" },
-    { id: 3, first_name: "Mike", last_name: "Johnson", email: "mikej@mail.com", phone: "+1 555-0103", destination: 2, is_fixed_date: false, travel_month: "July", adults: 4, children: 2, budget: 8000, status: "Won", expected_profit: 800, expected_close_date: "2024-05-12", stage: "Closing", enquiry_campaign: "Referral", notes: "" },
-  ],
-  teams: [
-    { id: 1, name: "Alice Walker", email: "alice@tourishq.com", department: "Sales" },
-    { id: 2, name: "Bob Jones", email: "bob@tourishq.com", department: "Tech" }
-  ],
-  regions: [
-    { 
-      id: 1, 
-      hero_bg_image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?q=80&w=600&auto=format&fit=crop", 
-      slug: "asia", 
-      meta_title: "Asia Travel", 
-      hero_title: "Magnificent Asia", 
-      intro_heading: "Discover the East",
-      detail_best_season: "Spring & Autumn"
-    },
-    { 
-      id: 2, 
-      hero_bg_image: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?q=80&w=600&auto=format&fit=crop", 
-      slug: "europe", 
-      meta_title: "Europe Travel", 
-      hero_title: "Classic Europe", 
-      intro_heading: "Old World Charm",
-      detail_best_season: "Summer (Jun-Aug)"
-    }
-  ],
-  packages: [
-    { 
-      id: 1, 
-      region_id: "1", 
-      thumbnail: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=600&auto=format&fit=crop", 
-      product_code: "TOUR-ASIA-5D-001", 
-      title: "Bali Bliss Retreat", 
-      duration: "5 Days", 
-      price: 1200, 
-      offer_ids: [1], // Linked to Summer Sale
-      itinerary: [
-        { day: 1, title: "Arrival in Denpasar", description: "Welcome to Bali! Transfer to Nusa Dua.", accommodation_id: 1 },
-        { day: 2, title: "Water Sports", description: "Enjoy Scuba diving in the clear waters.", activities: [1], accommodation_id: 1 }
-      ]
-    },
-    { 
-      id: 2, 
-      region_id: "2", 
-      thumbnail: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?q=80&w=600&auto=format&fit=crop", 
-      product_code: "TOUR-EUR-7D-002", 
-      title: "Swiss Alps Adventure", 
-      duration: "7 Days", 
-      price: 3400
-    },
-  ],
-  hotels: [
-    { id: 1, region_id: "1", images: "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=600&auto=format&fit=crop", name: "Grand Hyatt", location: "Nusa Dua", rating: 4.8, city: "Bali", contact_phone: "+62 123 456", price: 350 },
-    { id: 2, region_id: "1", images: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?q=80&w=600&auto=format&fit=crop", name: "Ritz Carlton", location: "Minato", rating: 4.9, city: "Tokyo", contact_phone: "+81 33 456 7890", price: 550 }
-  ],
-  activities: [
-    { 
-      id: 1, 
-      region_id: "1", 
-      thumbnail: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=600&auto=format&fit=crop", 
-      title: "Scuba Diving", 
-      price: 150, 
-      duration: "3 Hours", 
-      rating: 4.9,
-    }
-  ],
-  offers: [
-      { id: 1, title: 'Summer Sale', code: 'SUMMER24', discount_type: 'Percentage', value: 15, valid_until: '2024-08-31' },
-      { id: 2, title: 'Early Bird', code: 'EARLY24', discount_type: 'Fixed Amount', value: 200, valid_until: '2024-12-31' }
-  ]
+  leads: [],
+  teams: [],
+  regions: [],
+  packages: [],
+  hotels: [],
+  activities: [],
+  offers: [],
+  blogs: []
 };
